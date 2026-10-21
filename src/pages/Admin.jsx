@@ -6,19 +6,21 @@ import { useAuth } from '../context/AuthContext';
 import { useStoreConfig } from '../context/StoreConfigContext';
 import api from '../lib/api';
 import SalesCalendar from '../components/SalesCalendar';
-const STATUSES = ['created', 'approved', 'pending_payment', 'paid', 'shipped', 'delivered', 'cancelled'];
+const STATUSES = ['created', 'approved', 'review', 'pending_payment', 'paid', 'shipped', 'delivered', 'cancelled'];
 const STATUS_LABELS = {
-  created: 'Creado',
+  created: 'A procesar',
   approved: 'Aprobado',
+  review: 'A revisar',
   pending_payment: 'Falta pago',
   paid: 'Pagado',
-  shipped: 'Enviado',
+  shipped: 'A entregar',
   delivered: 'Entregado',
   cancelled: 'Cancelado',
 };
 const STATUS_VARIANTS = {
   created: 'secondary',
   approved: 'info',
+  review: 'warning',
   pending_payment: 'warning',
   paid: 'success',
   shipped: 'primary',

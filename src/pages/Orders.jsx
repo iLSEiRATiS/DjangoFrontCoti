@@ -5,10 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import api from '../lib/api';
 
 const STATUS_LABELS = {
-  created: 'Creado',
+  created: 'A procesar',
   approved: 'Aprobado',
+  review: 'A revisar',
   paid: 'Pagado',
-  shipped: 'Enviado',
+  shipped: 'A entregar',
   delivered: 'Entregado',
   cancelled: 'Cancelado',
 };

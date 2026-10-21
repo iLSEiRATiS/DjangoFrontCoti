@@ -157,11 +157,12 @@ export default function Account() {
 
   const translateStatus = (raw) => {
     const map = {
-      created: 'Creado',
+      created: 'A procesar',
       approved: 'Aprobado',
+      review: 'A revisar',
       pending_payment: 'Falta pago',
       paid: 'Pagado',
-      shipped: 'Enviado',
+      shipped: 'A entregar',
       delivered: 'Entregado',
       cancelled: 'Cancelado',
       draft: 'Borrador',
