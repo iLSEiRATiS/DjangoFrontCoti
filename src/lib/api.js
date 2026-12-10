@@ -84,7 +84,7 @@ export const api = {
     storeConfig: () => http('/api/store-config')
   },
   cart: {
-    validate: (items, token) => http('/api/cart/validate', { method: 'POST', body: { items }, token })
+    validate: (items) => http('/api/cart/validate', { method: 'POST', body: { items } })
   },
   account: {
     profile: (token)            => http('/api/account/profile', { token }),
