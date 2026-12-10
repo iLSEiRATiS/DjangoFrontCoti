@@ -83,6 +83,9 @@ export const api = {
     homeImages: () => http('/api/home-images'),
     storeConfig: () => http('/api/store-config')
   },
+  cart: {
+    validate: (items, token) => http('/api/cart/validate', { method: 'POST', body: { items }, token })
+  },
   account: {
     profile: (token)            => http('/api/account/profile', { token }),
     updateProfile: (token, d)   => http('/api/account/profile', { method: 'PATCH', token, body: d }),

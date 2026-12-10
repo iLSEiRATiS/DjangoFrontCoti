@@ -10,10 +10,12 @@ import {
   Tooltip,
   Form,
   Alert,
+  Spinner,
 } from 'react-bootstrap';
 import { FaTrash, FaPlus, FaMinus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import CartSyncAlerts from './CartSyncAlerts';
 import api from '../lib/api';
 
 const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
@@ -27,6 +29,8 @@ const CarritoOffcanvas = ({ show, handleClose }) => {
     getTotalPrice,
     clearCart,
     setQuantity,
+    syncCart,
+    syncingCart,
   } = useCart();
   const navigate = useNavigate();
   const [minOrderAmount, setMinOrderAmount] = useState(100000);
@@ -46,6 +50,12 @@ const CarritoOffcanvas = ({ show, handleClose }) => {
       });
     return () => { alive = false; };
   }, []);
+
+  useEffect(() => {
+    if (show) {
+      syncCart();
+    }
+  }, [show, syncCart]);
 
   const handleChange = (id, value) => {
     if (value === '') {
@@ -83,6 +93,13 @@ const CarritoOffcanvas = ({ show, handleClose }) => {
       </Offcanvas.Header>
 
       <Offcanvas.Body>
+        <CartSyncAlerts className="mb-3" />
+        {syncingCart && cartItems.length > 0 && (
+          <div className="d-flex align-items-center gap-2 text-muted small mb-2">
+            <Spinner animation="border" size="sm" />
+            <span>Verificando stock y precios actuales...</span>
+          </div>
+        )}
         {cartItems.length === 0 ? (
           <p className="text-center mt-5 text-muted">Carrito vacio.</p>
         ) : (
@@ -195,7 +212,7 @@ const CarritoOffcanvas = ({ show, handleClose }) => {
               variant="success"
               className="w-100"
               onClick={goCheckout}
-              disabled={belowMinimum}
+              disabled={belowMinimum || syncingCart}
             >
               Confirmar pedido
             </Button>

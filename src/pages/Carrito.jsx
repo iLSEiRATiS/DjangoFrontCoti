@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Table, Button, Container, Row, Col, Card, Image } from 'react-bootstrap';
+import { Table, Button, Container, Row, Col, Card, Image, Spinner } from 'react-bootstrap';
 import { FaPlus, FaMinus, FaTrash } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import CartSyncAlerts from '../components/CartSyncAlerts';
 import api from '../lib/api';
 
 const formatter = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
@@ -15,6 +16,8 @@ export default function Carrito() {
     removeFromCart,
     clearCart,
     getTotalPrice,
+    syncCart,
+    syncingCart,
   } = useCart();
   const navigate = useNavigate();
   const [minOrderAmount, setMinOrderAmount] = useState(100000);
@@ -36,14 +39,26 @@ export default function Carrito() {
     return () => { alive = false; };
   }, []);
 
+  useEffect(() => {
+    syncCart();
+  }, [syncCart]);
+
   const goCheckout = () => {
-    if (!cartItems.length || hasInvalidItems || belowMinimum) return;
+    if (!cartItems.length || hasInvalidItems || belowMinimum || syncingCart) return;
     navigate('/checkout');
   };
 
   return (
     <Container className="my-5">
       <h2 className="mb-4 text-center">Tu Carrito</h2>
+
+      <CartSyncAlerts className="mb-3" />
+      {syncingCart && cartItems.length > 0 && (
+        <div className="d-flex align-items-center gap-2 text-muted small mb-3">
+          <Spinner animation="border" size="sm" />
+          <span>Verificando stock y precios actuales...</span>
+        </div>
+      )}
 
       {hasInvalidItems && (
         <div className="alert alert-warning">
@@ -65,6 +80,7 @@ export default function Carrito() {
                 <tr>
                   <th>Producto</th>
                   <th>Imagen</th>
+                  <th>Precio</th>
                   <th>Cantidad</th>
                   <th>Acciones</th>
                   <th>Subtotal</th>
@@ -87,6 +103,7 @@ export default function Carrito() {
                       <td className="align-middle">
                         <Image src={item.imagen} alt={item.nombre} height={50} width={50} style={{ objectFit: 'cover' }} rounded />
                       </td>
+                      <td className="align-middle">{formatter.format(precio)}</td>
                       <td className="align-middle">{item.cantidad}</td>
                       <td className="align-middle">
                         <div className="d-flex gap-2">
@@ -121,15 +138,15 @@ export default function Carrito() {
                 className="btn btn-success w-100"
                 role="button"
                 onClick={(e) => {
-                  if (!cartItems.length || hasInvalidItems || belowMinimum) {
+                  if (!cartItems.length || hasInvalidItems || belowMinimum || syncingCart) {
                     e.preventDefault();
                     return;
                   }
                   goCheckout();
                 }}
                 style={{
-                  pointerEvents: (cartItems.length && !hasInvalidItems && !belowMinimum) ? 'auto' : 'none',
-                  opacity: (cartItems.length && !hasInvalidItems && !belowMinimum) ? 1 : 0.65,
+                  pointerEvents: (cartItems.length && !hasInvalidItems && !belowMinimum && !syncingCart) ? 'auto' : 'none',
+                  opacity: (cartItems.length && !hasInvalidItems && !belowMinimum && !syncingCart) ? 1 : 0.65,
                 }}
               >
                 Confirmar pedido
